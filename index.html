@@ -396,6 +396,29 @@
 
         <div class="col-sm-6 mb-4 portfolio-item filter perPro">
           <div class="etc-project-card">
+            <div class="etc-project-placeholder" style="background: #f9e4ef; color: #29252b;">
+              <img src="img/project_img/hanko/knitting-mark.svg" width="76" height="76" alt="" loading="lazy">
+              <span class="han" style="font-size: 1.65rem; color: #c42c78; margin: 0;">hanko.</span>
+            </div>
+            <div class="etc-project-info">
+              <p class="han mb-2">hanko. (한코) · 뜨개 기록 웹 서비스</p>
+              <p class="subhan mb-2" style="font-size: 0.85rem;">도안·실·스와치·프로젝트를 한곳에서 관리하고, 단수 카운터와 타이머로 뜨개 과정을 기록할 수 있는 반응형 웹 서비스. 실제 무료 공개 운영 중입니다.</p>
+              <div class="stack-row" style="margin: 0 0 10px;">
+                <span class="stack-pill pill-2">JavaScript</span>
+                <span class="stack-pill pill-1">Cloudflare Workers</span>
+                <span class="stack-pill pill-6">D1 (SQLite)</span>
+                <span class="stack-pill pill-3">Google OAuth · Drive</span>
+              </div>
+              <div class="etc-project-actions">
+                <a href="https://hanko-record.pages.dev/" target="_blank" rel="noopener noreferrer" class="etc-btn"><i class="fa fa-external-link mr-1"></i>서비스 열기</a>
+                <a href="#hanko" data-toggle="modal" class="etc-btn"><i class="fa fa-eye mr-1"></i>상세 보기</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 mb-4 portfolio-item filter perPro">
+          <div class="etc-project-card">
             <img class="img-fluid etc-project-thumb" src="img/project_img/memoplus/notes.png" alt="메모플러스 메모 창 화면" loading="lazy">
             <div class="etc-project-info">
               <p class="han mb-2">메모플러스(Memo+) · Windows 데스크톱 메모 앱</p>
@@ -758,6 +781,55 @@
             </ul>
             <p class="han">코드 및 상세 정보</p>
             <p><a href="https://github.com/kkangji99/Ping" target="_blank"><i class="fa fa-github mr-1"></i>github.com/kkangji99/Ping</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="portfolio-modal modal fade" id="hanko" tabindex="-1" role="dialog" aria-labelledby="hanko-title" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="close-modal" data-dismiss="modal">
+          <div class="lr">
+            <div class="rl"></div>
+          </div>
+        </div>
+        <div class="modal-body video-modal-body">
+          <div class="modal-project-banner">
+            <h2 class="text-center" id="hanko-title"><span class="han">hanko. (한코) · 한 코씩 쌓이는 나의 뜨개 기록</span></h2>
+          </div>
+          <div class="video-modal-meta">
+            <span><i class="fa fa-user mr-1"></i>개인 프로젝트</span>
+            <span><i class="fa fa-clock-o mr-1"></i>2026.12 · 무료 웹 서비스 운영 중</span>
+          </div>
+          <div class="video-modal-info">
+            <p class="han">프로젝트 소개</p>
+            <p class="subhan">뜨개 커뮤니티에서 게이지와 스와치, 도안, 실 정보를 여러 곳에 분산해 기록하는 불편을 파악하고, 실제 뜨개 작업 흐름에 맞춰 기록과 작업 도구를 통합한 웹 서비스입니다. 사용자의 요구사항 조사부터 UI/UX, 데이터 모델링, 서버 구현, 인증 및 배포까지 진행했습니다.</p>
+            <p class="han">주요 기능</p>
+            <ul>
+              <li class="subhan">프로젝트 진행 상태와 완성 기록, 실·스와치·도안 보관함 연결, 세탁 전후 게이지 비교, 월별 뜨개 활동 달력</li>
+              <li class="subhan">몸통·소매 등 구간별 단수 카운터와 반복 단수, 프로젝트별 작업 타이머, 완성 요약 및 목표 달성 배지</li>
+              <li class="subhan">Google Drive·웹·영상 도안 연결, PDF·이미지의 단 체크 도구, 서술 도안의 차트 변환·기호 수정·PNG 내보내기</li>
+              <li class="subhan">대바늘·코바늘 기법 사전, 손땀과 뜨는 방법 진단, 다국어 지원 및 내 기록 백업</li>
+            </ul>
+            <p class="han">설계 포인트</p>
+            <ul>
+              <li class="subhan"><b>데이터 모델링</b> 프로젝트와 도안·실·스와치를 독립적으로 관리하고 관계를 연결해 여러 작품에서 기록을 재사용할 수 있도록 설계했습니다.</li>
+              <li class="subhan"><b>인증과 접근 제어</b> Google OAuth 로그인, 서버 세션 및 계정별 기록 소유권 검증, 동일 출처 검사, SQL 파라미터 바인딩, 요청 제한을 적용했습니다.</li>
+              <li class="subhan"><b>스토리지 비용 절감</b> Google Picker의 파일 단위 접근 권한을 이용해 사용자의 Drive에서 도안을 선택하고 링크만 저장합니다. 앱 로그인과 Drive 계정이 달라도 사용할 수 있도록 연결 흐름을 구현했습니다.</li>
+              <li class="subhan"><b>클라이언트 처리와 운영</b> PDF·이미지 단 체크와 차트 변환을 브라우저에서 처리하고, Cloudflare Workers·D1으로 무료 공개 환경을 구성했습니다. 운영자 전용 활동 기록과 비공개 문의 기능도 제공합니다.</li>
+              <li class="subhan"><b>검증</b> 인증·저장·접근 권한 등의 자동 테스트를 작성하고, 모바일 화면에서 서로 다른 Google 계정으로 도안 선택부터 프로젝트 저장, 다시 열기까지 확인했습니다.</li>
+            </ul>
+            <p class="han">기술 스택</p>
+            <ul>
+              <li class="subhan">Frontend · JavaScript, HTML, CSS, PDF.js, Canvas</li>
+              <li class="subhan">Backend · Cloudflare Workers, D1 (SQLite), REST API</li>
+              <li class="subhan">Integration · Google OAuth 2.0, Google Drive API, Google Picker</li>
+              <li class="subhan">DevOps · GitHub, Wrangler, Cloudflare Pages</li>
+            </ul>
+            <p class="han">운영 서비스</p>
+            <p><a href="https://hanko-record.pages.dev/" target="_blank" rel="noopener noreferrer"><i class="fa fa-external-link mr-1"></i>hanko-record.pages.dev</a></p>
           </div>
         </div>
       </div>
