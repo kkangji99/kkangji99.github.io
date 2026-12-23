@@ -1,0 +1,30 @@
+name = "portfolio-visitor-log"
+main = "worker.mjs"
+compatibility_date = "2026-12-21"
+account_id = "CLOUDFLARE_ACCOUNT_ID"
+workers_dev = true
+
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-visitor-log"
+database_id = "D1_DATABASE_ID"
+
+[[ratelimits]]
+name = "SOURCE_RATE"
+namespace_id = "27201"
+[ratelimits.simple]
+limit = 6
+period = 60
+
+[[ratelimits]]
+name = "SITE_RATE"
+namespace_id = "27202"
+[ratelimits.simple]
+limit = 60
+period = 60
+
+[triggers]
+crons = ["17 18 * * *"]
