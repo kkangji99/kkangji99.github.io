@@ -1,0 +1,28 @@
+name = "portfolio-admin"
+main = "admin.mjs"
+compatibility_date = "2026-12-21"
+account_id = "YOUR_ACCOUNT_ID"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[vars]
+ADMIN_ORIGIN = "https://portfolio-admin.YOUR_SUBDOMAIN.workers.dev"
+OWNER_GITHUB_ID = "YOUR_GITHUB_NUMERIC_ID"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-visitor-log"
+database_id = "YOUR_DATABASE_ID"
+
+[[ratelimits]]
+name = "ADMIN_AUTH_RATE"
+namespace_id = "27203"
+[ratelimits.simple]
+limit = 8
+period = 60
+
+[triggers]
+crons = ["23 18 * * *"]

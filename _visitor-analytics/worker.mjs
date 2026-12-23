@@ -56,6 +56,28 @@ function deviceType(userAgent) {
     return userAgent ? 'desktop' : 'unknown';
 }
 
+export function maskedIp(address) {
+    const octets = address.split('.');
+    if (octets.length === 4 && octets.every(part => /^\d{1,3}$/.test(part) && Number(part) <= 255)) {
+        return `${octets.slice(0, 3).map(Number).join('.')}.0/24`;
+    }
+    if (!address.includes(':') || !/^[a-f0-9:.]+$/i.test(address)) return null;
+    try {
+        const canonical = new URL(`http://[${address}]/`).hostname.slice(1, -1);
+        const [left, right] = canonical.split('::');
+        const head = left ? left.split(':') : [];
+        const tail = right ? right.split(':') : [];
+        const groups = right === undefined ? head : [...head, ...Array(8 - head.length - tail.length).fill('0'), ...tail];
+        return `${groups.slice(0, 3).join(':')}::/48`;
+    } catch {
+        return null;
+    }
+}
+
+function geographicName(value) {
+    return typeof value === 'string' ? value.replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 100) || null : null;
+}
+
 export async function handleVisit(request, env, now = Date.now()) {
     if (new URL(request.url).pathname !== '/visit') return response(404);
     if (request.headers.get('Origin') !== origin) return response(403);
@@ -68,8 +90,7 @@ export async function handleVisit(request, env, now = Date.now()) {
     if (/bot|crawler|spider|slurp|headlesschrome|facebookexternalhit|preview/i.test(userAgent)) return response(204, true);
 
     try {
-        // The network address is used only for the ephemeral edge rate limit.
-        // It is never stored in the database or included in an application log.
+        // Only the masked network prefix is stored; the original address is used for rate limiting.
         const source = request.headers.get('CF-Connecting-IP') || 'unknown';
         if (!(await env.SOURCE_RATE.limit({ key: source })).success) return response(429, true);
         if (!(await env.SITE_RATE.limit({ key: 'portfolio' })).success) return response(429, true);
@@ -82,9 +103,10 @@ export async function handleVisit(request, env, now = Date.now()) {
         const country = /^[A-Z]{2}$/.test(request.cf?.country || '') ? request.cf.country : 'XX';
         const day = new Date(now).toISOString().slice(0, 10);
         await env.DB.prepare(
-            'INSERT INTO visits (visited_at, day, visitor_id, visit_slot, entry_section, referrer_domain, device, country) ' +
-            'VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(visitor_id, visit_slot) DO NOTHING'
-        ).bind(now, day, data.visitor.toLowerCase(), Math.floor(now / 60000), data.section, referrer, deviceType(userAgent), country).run();
+            'INSERT INTO visits (visited_at, day, visitor_id, visit_slot, entry_section, referrer_domain, device, country, ip_prefix, region, city) ' +
+            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(visitor_id, visit_slot) DO NOTHING'
+        ).bind(now, day, data.visitor.toLowerCase(), Math.floor(now / 60000), data.section, referrer, deviceType(userAgent), country,
+            maskedIp(source), geographicName(request.cf?.region), geographicName(request.cf?.city)).run();
         return response(204, true);
     } catch {
         return response(503, true);

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { handleVisit, purgeExpired } from './worker.mjs';
+import worker, { handleVisit, maskedIp, purgeExpired } from './worker.mjs';
 
 const origin = 'https://kkangji99.github.io';
 const day = '2026-12-22';
@@ -39,7 +39,7 @@ function request(body = { visitor, section: 'projects', referrer: 'www.google.co
             'CF-Connecting-IP': '192.0.2.42', ...changes.headers },
         ...(changes.method === 'GET' || changes.method === 'OPTIONS' ? {} : { body: typeof body === 'string' ? body : JSON.stringify(body) })
     });
-    Object.defineProperty(req, 'cf', { value: { country: 'KR' } });
+    Object.defineProperty(req, 'cf', { value: { country: 'KR', region: 'Seoul', city: 'Seoul' } });
     return req;
 }
 
@@ -56,8 +56,19 @@ test('records a visit with coarse fields and deduplicates within a minute', asyn
     assert.equal(rows[0].referrer_domain, 'www.google.com');
     assert.equal(rows[0].device, 'mobile');
     assert.equal(rows[0].country, 'KR');
-    assert.equal(Object.keys(rows[0]).some(k => /ip|agent|email/i.test(k)), false);
+    assert.equal(rows[0].ip_prefix, '192.0.2.0/24');
+    assert.equal(rows[0].region, 'Seoul');
+    assert.equal(rows[0].city, 'Seoul');
+    assert.equal(Object.keys(rows[0]).some(k => /agent|email/i.test(k)), false);
     assert.equal(env.database.prepare('SELECT count FROM daily_counts').get().count, 1);
+});
+
+test('masks IPv4 and IPv6 without retaining host bits', () => {
+    assert.equal(maskedIp('192.0.2.42'), '192.0.2.0/24');
+    assert.equal(maskedIp('2001:db8:abcd:1234:abcd::ef'), '2001:db8:abcd::/48');
+    assert.equal(maskedIp('2001:db8::1'), '2001:db8:0::/48');
+    assert.equal(maskedIp('unknown'), null);
+    assert.equal(maskedIp('999.0.0.1'), null);
 });
 
 test('rejects other origins, read endpoints, and invalid media types', async () => {
